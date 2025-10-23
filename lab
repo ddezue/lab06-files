@@ -1,0 +1,87 @@
+/*************************
+ * Автор: Бакланова Ляна *
+ * Вариант: 1            *
+ *************************/
+
+#include <stdio.h>
+#include <string.h>
+
+struct product {
+  char productName[50];
+  char supplierCountry[50];
+  char supplierCompany[50];
+  double deliveryTime;
+  double batchVolume;
+};
+
+int main() {
+  double totalDeliveryTime;
+  double totalVolume;
+  int productCount;
+  double maxVolume; 
+  char maxVolumeSupplierCompany[50] = "";
+  char desiredProduct[50];
+    
+  FILE *fin = fopen("Products.txt", "r");
+    
+  printf("Product: ");
+  scanf("%49s", desiredProduct);
+    
+  FILE *fout = fopen("Results.txt", "w");
+
+  struct product currentProduct;
+
+  while (fscanf(fin, "%49s %49s %49s %lf %lf", 
+    currentProduct.productName, 
+    currentProduct.supplierCountry, 
+    currentProduct.supplierCompany, 
+    &currentProduct.deliveryTime, 
+    &currentProduct.batchVolume) == 5) {
+    
+    if (currentProduct.batchVolume > maxVolume) {
+      maxVolume = currentProduct.batchVolume;
+      strcpy(maxVolumeSupplierCompany, currentProduct.supplierCompany);
+    }
+    
+    if (strcmp(currentProduct.productName, desiredProduct) == 0) {
+
+      printf("%s %s %s %.1f %.1f\n", 
+        currentProduct.supplierCountry, 
+        currentProduct.supplierCompany, 
+        currentProduct.deliveryTime, 
+        currentProduct.batchVolume);
+
+      fprintf(fout, "%s %s %s %.1f %.1f\n", 
+        currentProduct.supplierCountry, 
+        currentProduct.supplierCompany, 
+        currentProduct.deliveryTime, 
+        currentProduct.batchVolume);
+
+      totalDeliveryTime += currentProduct.deliveryTime;
+      totalVolume += currentProduct.batchVolume;
+      productCount++;
+    }
+  }
+    
+  fclose(fin);
+  
+  printf("\n");
+  if (productCount > 0) {
+    printf("Total supply volume: %.1f\n", totalVolume);
+    fprintf(fout, "Total supply volume: %.1f\n", totalVolume);
+    
+    printf("\n");
+    printf("Average delivery time: %.1f\n", totalDeliveryTime / productCount);
+    fprintf(fout, "Average delivery time: %.1f\n", totalDeliveryTime / productCount);
+  } 
+  
+  printf("\n");
+  printf("Supplier company offering the largest batch volume (of all products): %s %.1f\n", 
+    maxVolumeSupplierCompany, maxVolume);
+  fprintf(fout, "Supplier company offering the largest batch volume (of all products): %s %.1f\n", 
+    maxVolumeSupplierCompany, maxVolume);
+    
+  fclose(fout);
+    
+  return 0;
+}
